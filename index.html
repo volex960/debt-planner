@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خطة سداد الديون — امتى هتخلص؟</title>
+<meta name="description" content="اكتب ديونك ومبلغ السداد الشهري، واعرف ترتيب سدادها وعدد الشهور وإجمالي الفايدة. الحساب في المتصفح بس ومن غير تسجيل.">
+<style>
+:root{--ink:#12131a;--ink2:#3b3f4d;--muted:#767c8c;--line:#e3e5ee;--bg:#f7f8fc;--card:#fff;--accent:#4338ca;--accent2:#3730a3;--ok:#166534;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:900px;margin:auto;padding:.85rem 1rem;display:flex;align-items:center;gap:.6rem;font-weight:800}
+.top i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-style:normal}
+main{max-width:900px;margin:auto;padding:1.2rem 1rem 3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem;margin-bottom:1rem}
+h1{font-size:1.35rem;margin:.2rem 0 .4rem}
+p.sub{color:var(--muted);margin:0 0 1rem;font-size:.92rem}
+.debt{display:grid;grid-template-columns:1.4fr 1fr .8fr 1fr 38px;gap:.45rem;align-items:end;margin-bottom:.55rem}
+.debt label span{display:block;font-size:.74rem;font-weight:700;margin-bottom:.2rem;color:var(--ink2)}
+input,select{width:100%;padding:.55rem .6rem;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.debt button{border:1px solid var(--line);background:#fff;border-radius:10px;height:38px;cursor:pointer;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.8rem}
+.btn{border:1.5px solid transparent;background:var(--accent);color:#fff;border-radius:999px;padding:.62rem 1.15rem;font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:.42rem .85rem;font-size:.85rem}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:.4rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem}
+.stat b{display:block;font-size:1.12rem}
+.stat span{font-size:.76rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.5rem .3rem;border-bottom:1px solid var(--line);text-align:right}
+th{font-size:.76rem;color:var(--ink2)}
+td.n{font-weight:800;white-space:nowrap}
+.badge{display:inline-block;background:#eef2ff;color:var(--accent2);border-radius:999px;padding:.1rem .55rem;font-size:.75rem;font-weight:700}
+.hint{font-size:.78rem;color:var(--muted);margin-top:.6rem}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:.7rem .9rem;font-size:.88rem;margin-top:.7rem;display:none}
+.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:1rem 0}
+@media(max-width:700px){.debt{grid-template-columns:1fr 1fr;gap:.5rem}.debt button{height:36px}.sum{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+.ad-slot{display:none}.ad-slot.on{display:block;width:100%;max-width:420px;overflow:hidden;margin:14px auto;min-height:60px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><i>&#8679;</i> خطة سداد الديون</div></header>
+<div class="ad-slot" data-slot="top"></div>
+<main>
+  <div class="card">
+    <h1 data-cms="title">ديونك هتخلص في كام شهر؟</h1>
+    <p class="sub" data-cms="subtitle">اكتب كل دين ومبلغه وفايدته والحد الأدنى، وحدد المبلغ اللي تقدر تحطه كل شهر. البرنامج يرتب السداد ويقولك الشهور وإجمالي الفايدة.</p>
+    <div id="debts"></div>
+    <button class="btn ghost sm" id="add" type="button">+ ضيف دين</button>
+    <div class="row2">
+      <label><span style="font-size:.78rem;font-weight:700;color:var(--ink2)">مبلغ إضافي كل شهر (غير الحد الأدنى)</span>
+        <input id="extra" type="number" min="0" step="50" value="1000" inputmode="decimal"></label>
+      <label><span style="font-size:.78rem;font-weight:700;color:var(--ink2)">طريقة السداد</span>
+        <select id="method">
+          <option value="avalanche">أعلى فايدة الأول (توفير أكتر)</option>
+          <option value="snowball">أصغر دين الأول (تحفيز أسرع)</option>
+        </select></label>
+    </div>
+    <div class="warn" id="warn"></div>
+    <div class="sum">
+      <div class="stat"><b id="sMonths">—</b><span>مدة السداد</span></div>
+      <div class="stat"><b id="sInterest">—</b><span>إجمالي الفايدة</span></div>
+      <div class="stat"><b id="sTotal">—</b><span>هتدفع إجمالي</span></div>
+    </div>
+  </div>
+  <div class="ad-slot" data-slot="mid"></div>
+  <div class="card">
+    <h1 style="font-size:1.1rem">ترتيب السداد</h1>
+    <div id="orderWrap"><div class="empty">ضيف دين واحد على الأقل.</div></div>
+    <p class="hint" id="note"></p>
+  </div>
+</main>
+<div class="ad-slot" data-slot="bottom"></div>
+<footer style="text-align:center;color:var(--muted);font-size:.82rem;padding:1rem">
+  <p data-cms="note" style="margin:.2rem 0">كل الحساب في المتصفح، مفيش بيانات بتتبعت لأي مكان.</p>
+</footer>
+<script>
+(function () {
+  var KEY = 'debtplanner.v1';
+  var debtsEl = document.getElementById('debts');
+  var extraEl = document.getElementById('extra');
+  var methodEl = document.getElementById('method');
+  var warnEl = document.getElementById('warn');
+  var orderWrap = document.getElementById('orderWrap');
+  var sMonths = document.getElementById('sMonths');
+  var sInterest = document.getElementById('sInterest');
+  var sTotal = document.getElementById('sTotal');
+  var noteEl = document.getElementById('note');
+
+  var debts = [
+    {name: 'بطاقة ائتمان', bal: 12000, apr: 24, min: 600},
+    {name: 'قرض شخصي', bal: 30000, apr: 14, min: 900}
+  ];
+
+  function money(n) {
+    var r = Math.round(n * 100) / 100;
+    // Latin digits: Arabic-Indic ٥ and ٠ are easy to confuse in small sizes.
+    return r.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+  }
+
+  function drawDebts() {
+    debtsEl.innerHTML = debts.map(function (d, i) {
+      return '<div class="debt" data-i="' + i + '">' +
+        '<label><span>اسم الدين</span><input data-k="name" value="' + (d.name || '') + '" placeholder="بطاقة / قرض / سلفة"></label>' +
+        '<label><span>المبلغ المتبقي</span><input data-k="bal" type="number" min="0" step="100" value="' + (d.bal || 0) + '" inputmode="decimal"></label>' +
+        '<label><span>فايدة سنوية %</span><input data-k="apr" type="number" min="0" step="0.5" value="' + (d.apr || 0) + '" inputmode="decimal"></label>' +
+        '<label><span>الحد الأدنى شهريًا</span><input data-k="min" type="number" min="0" step="50" value="' + (d.min || 0) + '" inputmode="decimal"></label>' +
+        '<button type="button" data-del="' + i + '" title="احذف">&#215;</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function plan(extra, method) {
+    var list = debts.filter(function (d) { return (parseFloat(d.bal) || 0) > 0; }).map(function (d) {
+      var bal = parseFloat(d.bal) || 0;
+      return {name: d.name || 'دين', orig: bal, bal: bal, apr: parseFloat(d.apr) || 0, min: parseFloat(d.min) || 0, paid: 0, month: 0};
+    });
+    if (!list.length) return {empty: true};
+
+    var budget = list.reduce(function (s, d) { return s + d.min; }, 0) + extra;
+    var month = 0, done = [];
+    while (list.length && month < 600) {
+      month++;
+      list.forEach(function (d) { d.bal += d.bal * (d.apr / 1200); });
+      var spent = 0;
+      list.forEach(function (d) {
+        var pay = Math.min(d.min, d.bal);
+        d.bal -= pay; d.paid += pay; spent += pay;
+      });
+      var pool = Math.max(0, budget - spent);
+      var alive = list.filter(function (d) { return d.bal > 0.01; });
+      alive.sort(method === 'snowball'
+        ? function (a, b) { return a.bal - b.bal; }
+        : function (a, b) { return b.apr - a.apr || a.bal - b.bal; });
+      for (var k = 0; k < alive.length && pool > 0; k++) {
+        var t = alive[k];
+        var pay2 = Math.min(pool, t.bal);
+        t.bal -= pay2; pool -= pay2; t.paid += pay2;
+      }
+      list.forEach(function (d) { if (d.bal <= 0.01 && !d.month) { d.month = month; done.push(d); } });
+      list = list.filter(function (d) { return d.bal > 0.01; });
+    }
+    var principal = done.reduce(function (s, d) { return s + d.orig; }, 0);
+    var paid = done.reduce(function (s, d) { return s + d.paid; }, 0);
+    return {months: month, done: done, principal: principal, paid: paid, interest: Math.max(0, paid - principal), stuck: list.length > 0};
+  }
+
+  function draw() {
+    var extra = parseFloat(extraEl.value) || 0;
+    var method = methodEl.value;
+    var r = plan(extra, method);
+    warnEl.style.display = 'none';
+    if (!r || r.empty) {
+      sMonths.textContent = '—'; sInterest.textContent = '—'; sTotal.textContent = '—';
+      orderWrap.innerHTML = '<div class="empty">ضيف دين واحد على الأقل.</div>';
+      noteEl.textContent = '';
+      return;
+    }
+    if (r.stuck) {
+      warnEl.style.display = 'block';
+      warnEl.textContent = 'المبلغ الشهري مش كافي لتغطية الفوايد، والدين مش بيقل. زوّد المبلغ الشهري أو قلل الفايدة.';
+    }
+    var years = Math.floor(r.months / 12), rem = r.months % 12;
+    sMonths.textContent = (years ? years + ' سنة ' : '') + (rem ? rem + ' شهر' : (years ? '' : r.months + ' شهر'));
+    sInterest.textContent = money(r.interest) + ' ج';
+    sTotal.textContent = money(r.paid) + ' ج';
+    orderWrap.innerHTML = '<table><thead><tr><th>#</th><th>الدين</th><th>المبلغ</th><th>يتقفل بعد</th></tr></thead><tbody>' +
+      r.done.map(function (d, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + d.name + '</td><td class="n">' + money(d.orig) + '</td><td><span class="badge">' + d.month + ' شهر</span></td></tr>';
+      }).join('') + '</tbody></table>';
+    noteEl.textContent = 'كل شهر بتدفع الحد الأدنى لكل دين، والباقي بيروح للدين المستهدف. الأرقام تقديرية على أساس فايدة ثابتة.';
+    save(extra, method);
+  }
+
+  function save(extra, method) {
+    try { localStorage.setItem(KEY, JSON.stringify({debts: debts, extra: extra, method: method})); } catch (e) {}
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (Array.isArray(d.debts) && d.debts.length) debts = d.debts;
+      if (d.extra !== undefined) extraEl.value = d.extra;
+      if (d.method) methodEl.value = d.method;
+    } catch (e) {}
+  }
+
+  debtsEl.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t.dataset || t.dataset.k === undefined) return;
+    var box = t.closest('.debt');
+    if (!box) return;
+    var i = parseInt(box.dataset.i, 10);
+    if (!debts[i]) return;
+    var k = t.dataset.k;
+    debts[i][k] = (k === 'name') ? t.value : (parseFloat(t.value) || 0);
+    draw();
+  });
+
+  debtsEl.addEventListener('click', function (e) {
+    var i = e.target.dataset ? e.target.dataset.del : null;
+    if (i === null || i === undefined) return;
+    if (debts.length <= 1) return;
+    debts.splice(parseInt(i, 10), 1);
+    drawDebts(); draw();
+  });
+
+  document.getElementById('add').addEventListener('click', function () {
+    debts.push({name: 'دين ' + (debts.length + 1), bal: 5000, apr: 12, min: 300});
+    drawDebts(); draw();
+  });
+
+  [extraEl, methodEl].forEach(function (el) { el.addEventListener('input', draw); el.addEventListener('change', draw); });
+
+  load(); drawDebts(); draw();
+})();
+</script>
+<script src="ads.config.js"></script><script src="ads.js"></script><script src="cms.js"></script>
+</body>
+</html>
